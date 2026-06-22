@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>两人行程问题 · 互动动画教程</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef6fb;--card:#fff;--text:#2c3e50;--text-light:#6b7c8d;
+  --primary:#5ba3e0;--primary-dark:#3d8cc4;
+  --orange:#ff7675;--orange-dark:#e66b6b;
+  --green:#55b89d;--green-dark:#3da088;
+  --red:#fc5c65;--purple:#a55eea;--teal:#26d0ce;
+  --yellow:#feca57;--pink:#ff9ff3;
+  --border:#dce4eb;--shadow:0 4px 16px rgba(91,163,224,.12);
+  --radius:18px;
+}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--text);line-height:1.7;overflow-x:hidden;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(91,163,224,.15) 0%,transparent 42%),
+    radial-gradient(circle at 88% 92%,rgba(85,184,157,.15) 0%,transparent 42%),
+    radial-gradient(circle at 50% 55%,rgba(254,202,87,.08) 0%,transparent 55%),
+    linear-gradient(180deg,#eaf4fb 0%,#eef6fb 50%,#e8f4ef 100%);
+  background-attachment:fixed;
+}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(91,163,224,.07) 1.2px,transparent 1.2px);
+  background-size:22px 22px;
+}
+main,nav,header,.units-section,footer{position:relative;z-index:1}
+
+/* === Header === */
+header{text-align:center;padding:46px 20px 38px;background:linear-gradient(135deg,#5ba3e0 0%,#6bb8e8 30%,#7cc4f0 50%,#55b89d 100%);color:#fff;position:relative;overflow:hidden;border-radius:0 0 30px 30px;box-shadow:0 6px 24px rgba(91,163,224,.25)}
+header::before{content:'☀';position:absolute;top:14px;right:7%;font-size:2.6rem;opacity:.55;animation:sun-spin 30s linear infinite}
+@keyframes sun-spin{to{transform:rotate(360deg)}}
+header::after{content:'';position:absolute;bottom:-40px;left:-30px;width:140px;height:140px;background:rgba(255,255,255,.08);border-radius:50%}
+header .deco{position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+header .deco.d1{top:10px;left:10%;width:60px;height:60px}
+header .deco.d2{bottom:20px;right:15%;width:80px;height:80px}
+header .deco.d3{top:40%;left:5%;width:35px;height:35px;background:rgba(255,224,102,.12)}
+header h1{font-size:2.4rem;margin-bottom:8px;letter-spacing:4px;text-shadow:0 3px 10px rgba(0,0,0,.18)}
+header .subtitle{font-size:1rem;opacity:.92;margin-bottom:20px}
+.mnemonic{display:inline-block;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);border-radius:var(--radius);padding:18px 32px;font-size:1.12rem;line-height:2.1;backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.12);position:relative;z-index:2}
+.mnemonic b{color:#ffe066;font-size:1.22rem;text-shadow:0 1px 4px rgba(0,0,0,.2)}
+
+/* === Units Card === */
+.units-section{display:flex;justify-content:center;gap:18px;padding:24px 20px 10px;flex-wrap:wrap;margin-top:-28px;position:relative;z-index:5}
+.unit-card{display:flex;align-items:center;gap:12px;background:#fff;padding:14px 22px;border-radius:var(--radius);box-shadow:0 6px 20px rgba(91,163,224,.14);min-width:170px;transition:transform .2s,box-shadow .2s;border:2px solid rgba(255,255,255,.8)}
+.unit-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(91,163,224,.2)}
+.unit-sym{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;font-size:1.35rem;font-weight:bold;color:#fff;font-style:italic;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.unit-sym.s-s{background:linear-gradient(135deg,#ff8a8a,#ff6b6b)}.unit-sym.s-v{background:linear-gradient(135deg,#5ec8b0,#4ab39a)}.unit-sym.s-t{background:linear-gradient(135deg,#6bb8e8,#5ba3e0)}
+.unit-info{font-size:.88rem}
+.unit-info b{display:block;font-size:1.02rem}
+.unit-info span{color:var(--text-light);font-size:.82rem}
+
+/* === Nav === */
+nav{display:flex;justify-content:center;gap:8px;padding:14px 16px;flex-wrap:wrap;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);box-shadow:0 3px 14px rgba(0,0,0,.08);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(220,228,235,.6)}
+nav a{text-decoration:none;color:var(--text-light);padding:9px 20px;border-radius:22px;font-size:.92rem;transition:all .2s;font-weight:700}
+nav a:hover,nav a.active{background:var(--primary);color:#fff;transform:translateY(-1px);box-shadow:0 3px 10px rgba(91,163,224,.35)}
+
+/* === Main === */
+main{max-width:1000px;margin:0 auto;padding:24px 16px}
+.module{background:var(--card);border-radius:var(--radius);box-shadow:0 6px 24px rgba(91,163,224,.1);margin-bottom:32px;overflow:hidden;scroll-margin-top:70px;border:1px solid rgba(220,228,235,.5)}
+.module::before{content:'';display:block;height:5px;background:var(--accent,var(--primary))}
+.module.m1::before{background:linear-gradient(90deg,#5ba3e0,#7cc4f0)}
+.module.m2::before{background:linear-gradient(90deg,#55b89d,#7dd3b5)}
+.module.m3::before{background:linear-gradient(90deg,#ff7675,#ffa080)}
+.module.ms::before{background:linear-gradient(90deg,#a55eea,#7c5fc4)}
+.module-header{display:flex;align-items:center;gap:14px;padding:20px 26px;color:#fff;position:relative;overflow:hidden}
+.module-header::after{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,255,255,.08);border-radius:50%}
+.module-header.m1{background:linear-gradient(135deg,#5ba3e0 0%,#3d8cc4 100%)}
+.module-header.m2{background:linear-gradient(135deg,#55b89d 0%,#3da088 100%)}
+.module-header.m3{background:linear-gradient(135deg,#ff7675 0%,#e66b6b 100%)}
+.module-number{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);font-size:1.35rem;font-weight:bold;flex-shrink:0;position:relative;z-index:1;box-shadow:inset 0 2px 6px rgba(255,255,255,.2)}
+.module-header h2{font-size:1.4rem;position:relative;z-index:1}
+.module-subtitle{font-size:.88rem;opacity:.92;margin-left:auto;position:relative;z-index:1}
+.module-desc{padding:16px 26px;color:var(--text);font-size:.96rem;background:linear-gradient(90deg,#f7fbfe,#eef6fc,#f0f9f5);border-bottom:1px solid rgba(220,228,235,.4)}
+.module-desc b{color:var(--primary-dark)}
+
+/* === Formula Reference === */
+.formula-ref{margin:16px 24px;padding:18px 22px;background:linear-gradient(135deg,#faf5ff,#f3e8ff20);border:2px solid #e8d5fc;border-radius:14px;box-shadow:0 2px 8px rgba(165,94,234,.06)}
+.formula-ref h3{font-size:1rem;color:var(--purple);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.formula-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.formula-table tr{transition:background .15s}
+.formula-table tr:hover{background:rgba(165,94,234,.05)}
+.formula-table td{padding:6px 10px;border-bottom:1px dashed rgba(165,94,234,.15)}
+.formula-table tr:last-child td{border-bottom:none}
+.formula-table .fname{color:var(--text-light);font-weight:700;white-space:nowrap;width:1%}
+.formula-table .feq{text-align:center;color:var(--purple);width:1%;font-weight:bold}
+.formula-table .fexpr{font-family:"Courier New",monospace;font-weight:600;color:var(--text)}
+
+/* === Presets === */
+.preset-bar{display:flex;gap:8px;padding:8px 24px 14px;flex-wrap:wrap}
+.preset-btn{padding:7px 16px;border:2px solid var(--border);background:#fff;border-radius:20px;cursor:pointer;font-size:.88rem;color:var(--text-light);transition:all .2s;font-weight:700}
+.preset-btn:hover{border-color:var(--primary);color:var(--primary)}
+.module:nth-of-type(1) .preset-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.module:nth-of-type(2) .preset-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+.module:nth-of-type(3) .preset-btn.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* === Cartoon Stage === */
+.stage-wrapper{padding:6px 24px 10px}
+.stage{position:relative;height:215px;border-radius:16px;overflow:hidden;margin-bottom:12px;border:4px solid #fff;
+  background:linear-gradient(180deg,#7ec8e8 0%,#a3d9ef 42%,#7ec8a0 42%,#6ab88a 100%);
+  box-shadow:0 6px 20px rgba(91,163,224,.18),inset 0 0 0 1px rgba(200,224,237,.5)}
+
+/* Scene decorations */
+.scene-sun{position:absolute;top:12px;right:18px;width:36px;height:36px;background:#ffd966;border-radius:50%;box-shadow:0 0 24px rgba(255,217,102,.7)}
+.scene-cloud{position:absolute;background:#fff;border-radius:20px;opacity:.88}
+.scene-cloud::before,.scene-cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.cloud-1{width:44px;height:16px;top:20px;left:12%}.cloud-1::before{width:22px;height:22px;top:-10px;left:6px}.cloud-1::after{width:18px;height:18px;top:-8px;right:6px}
+.cloud-2{width:36px;height:14px;top:40px;left:38%;animation:drift 8s ease-in-out infinite alternate}.cloud-2::before{width:18px;height:18px;top:-8px;left:5px}.cloud-2::after{width:14px;height:14px;top:-6px;right:5px}
+.cloud-3{width:30px;height:12px;top:14px;right:28%;animation:drift 6s ease-in-out infinite alternate-reverse}.cloud-3::before{width:15px;height:15px;top:-7px;left:4px}
+@keyframes drift{from{transform:translateX(-8px)}to{transform:translateX(12px)}}
+
+/* Road */
+.track{position:absolute;top:145px;left:0;right:0;height:16px;background:#d4a76a;border-top:2px solid #c49555;border-bottom:2px solid #b8884a}
+.track::after{content:'';position:absolute;top:50%;left:20px;right:20px;height:3px;transform:translateY(-50%);background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 32px);border-radius:2px;opacity:.8}
+
+/* Grass texture */
+.grass-top{position:absolute;top:42%;left:0;right:0;height:3px;background:rgba(255,255,255,.12)}
+
+/* Characters */
+.person{position:absolute;top:60px;width:66px;text-align:center;z-index:5;transition:none}
+.char-flip{display:inline-block;transition:none}
+.char-flip.flipped{transform:scaleX(-1)}
+.char-body{width:52px;height:52px;border-radius:50% 50% 45% 45%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.2);position:relative}
+.person-a .char-body{background:linear-gradient(180deg,#ff8a8a,#ff6b6b)}
+.person-b .char-body{background:linear-gradient(180deg,#5ec8b0,#4ab39a)}
+.char-icon{font-size:1.7rem;display:block;line-height:1;transform-origin:center}
+.person.moving .char-icon{animation:hop .32s infinite ease-in-out}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+
+.char-shadow{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:40px;height:7px;background:rgba(0,0,0,.12);border-radius:50%;z-index:1}
+
+.char-info{margin-top:8px}
+.char-tag{display:inline-block;padding:1px 10px;border-radius:10px;color:#fff;font-size:.78rem;font-weight:bold}
+.person-a .char-tag{background:var(--orange)}
+.person-b .char-tag{background:var(--green)}
+.char-speed{display:block;font-size:.72rem;color:#fff;margin-top:3px;font-weight:600}
+.person-a .char-speed{background:rgba(255,118,117,.85)}
+.person-b .char-speed{background:rgba(85,184,157,.85)}
+.char-speed-wrap{display:inline-block;padding:2px 8px;border-radius:8px}
+
+/* Distance indicator */
+.dist-line{position:absolute;top:110px;height:4px;background:repeating-linear-gradient(90deg,var(--purple) 0 8px,transparent 8px 14px);border-radius:2px;z-index:2;opacity:.7}
+.dist-label{position:absolute;top:116px;font-size:.82rem;color:#fff;background:var(--purple);padding:3px 12px;border-radius:12px;white-space:nowrap;transform:translateX(-50%);box-shadow:0 2px 8px rgba(165,94,234,.4);font-weight:700;z-index:3}
+
+.meet-badge{position:absolute;top:20px;left:50%;transform:translateX(-50%) scale(0);background:linear-gradient(135deg,#feca57,#ff9ff3);color:#fff;padding:5px 18px;border-radius:20px;font-size:.9rem;font-weight:bold;box-shadow:0 3px 12px rgba(254,202,87,.5);z-index:10;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.meet-badge.show{transform:translateX(-50%) scale(1)}
+
+/* === Status Bar === */
+.status-bar{display:flex;justify-content:center;gap:32px;padding:10px 14px;font-size:1rem;background:linear-gradient(90deg,#f0f7fc,#e6f0f8,#f0f7fc);border-radius:12px;margin-bottom:6px}
+.status-bar b{font-size:1.28rem}
+.status-bar .time-val{color:var(--primary)}
+.status-bar .dist-val{color:var(--purple)}
+
+/* === Timeline === */
+.timeline-wrap{padding:2px 0 6px}
+.timeline{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;background:#dce4ed;outline:none;cursor:pointer}
+.timeline::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.timeline::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;border:3px solid #fff}
+
+/* === Controls === */
+.control-bar{display:flex;justify-content:center;gap:12px;padding:4px 24px 14px}
+.btn{padding:9px 24px;border:none;border-radius:25px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.btn:active{transform:translateY(1px)}
+.btn-play{background:var(--green);color:#fff}.btn-play:hover{background:#3da088}
+.btn-reset{background:#fff;color:var(--text);border:2px solid var(--border)}.btn-reset:hover{border-color:var(--primary);color:var(--primary)}
+
+/* === Params === */
+.param-bar{display:flex;flex-wrap:wrap;gap:18px;padding:14px 24px;background:#f8fbfe;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.param{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.param label{font-weight:700;color:var(--text-light);min-width:52px}
+.param input[type=range]{width:100px}
+.param-val{font-weight:bold;min-width:34px;text-align:right}
+.param.vA .param-val{color:var(--orange)}.param.vB .param-val{color:var(--green)}.param.vS .param-val{color:var(--primary)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:#dce4ed;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--primary);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--primary);cursor:pointer;border:none}
+
+/* === Live Formula === */
+.formula-box{margin:14px 24px;padding:16px 20px;background:linear-gradient(135deg,#fff9e6,#fff3cd);border:2px solid var(--yellow);border-radius:14px;box-shadow:0 3px 10px rgba(254,202,87,.15)}
+.formula-box h3{font-size:.92rem;color:#c49011;margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.formula-text{font-size:1.08rem;font-family:"Courier New",monospace;font-weight:bold;color:var(--text);margin-bottom:5px}
+.formula-calc{font-size:.96rem;font-family:"Courier New",monospace;color:var(--text-light)}
+.formula-calc .result{color:var(--red);font-weight:bold;font-size:1.12rem}
+
+/* === Examples === */
+.examples-section{padding:18px 24px 22px;background:linear-gradient(180deg,#f8fbfe,#f4f8fc);border-top:1px solid rgba(220,228,235,.5)}
+.examples-section h3{font-size:1.05rem;color:var(--text);margin-bottom:12px;font-weight:700}
+.ex-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--primary) transparent}
+.ex-tabs::-webkit-scrollbar{height:4px}
+.ex-tabs::-webkit-scrollbar-thumb{background:var(--primary);border-radius:2px}
+.ex-tab{padding:7px 16px;border:2px solid var(--border);background:#fff;border-radius:18px;cursor:pointer;font-size:.85rem;color:var(--text-light);transition:all .2s;font-weight:700;white-space:nowrap;flex-shrink:0}
+.ex-tab:hover{border-color:var(--purple);color:var(--purple);transform:translateY(-1px)}
+.ex-tab.active{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 3px 8px rgba(165,94,234,.3)}
+.ex-panel{background:#fff;border-radius:14px;padding:16px 18px;border:2px solid #eee;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ex-problem{font-size:.93rem;margin-bottom:14px;padding:12px 16px;background:linear-gradient(90deg,#fff8f0,#fff3e6);border-radius:10px;border-left:5px solid var(--orange);line-height:1.85}
+.ex-solution{font-size:.9rem;line-height:2.1;color:var(--text)}
+.ex-solution .step{display:block}
+.ex-solution .ans{color:var(--red);font-weight:bold;font-size:1.05rem}
+.ex-formula{margin:10px 0;padding:8px 14px;background:linear-gradient(90deg,#f3e8ff,#ede0fc);border-radius:8px;font-size:.88rem;font-family:"Courier New",monospace;color:var(--purple);font-weight:600;border-left:4px solid var(--purple)}
+.btn-load{margin-top:6px;padding:9px 22px;font-size:.86rem;background:linear-gradient(135deg,var(--purple),#9b4dca);color:#fff;border:none;border-radius:18px;cursor:pointer;font-weight:700;box-shadow:0 3px 10px rgba(165,94,234,.35);transition:transform .15s}
+.btn-load:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(165,94,234,.4)}
+.btn-load:active{transform:translateY(0)}
+
+/* === Summary === */
+.summary-module{padding:26px 28px}
+.summary-module h2{font-size:1.35rem;margin-bottom:16px;text-align:center}
+.summary-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-bottom:18px;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.summary-table th,.summary-table td{padding:10px 10px;text-align:center;border:1px solid var(--border)}
+.summary-table th{background:linear-gradient(135deg,var(--primary),#3d8cc4);color:#fff;font-weight:700}
+.summary-table tr:nth-child(even){background:#f4f8fc}
+.summary-table tr:hover{background:#e8f1f8}
+.tag{display:inline-block;padding:3px 12px;border-radius:12px;font-size:.82rem;font-weight:700}
+.tag-sum{background:#e8f5e9;color:#2e7d32}
+.tag-diff{background:#fff3e0;color:#e65100}
+.tag-same{background:#e3f2fd;color:#1565c0}
+
+.formula-master{width:100%;border-collapse:collapse;font-size:.88rem;margin-bottom:18px;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.formula-master th,.formula-master td{padding:9px 12px;border:1px solid var(--border);text-align:left}
+.formula-master th{background:linear-gradient(135deg,var(--purple),#9b4dca);color:#fff}
+.formula-master td:first-child{font-weight:700;color:var(--primary);white-space:nowrap}
+.formula-master .fexpr{font-family:"Courier New",monospace;font-weight:600;color:var(--text)}
+.formula-master tr:nth-child(even){background:#faf5ff}
+
+.key-takeaway{margin-top:18px;padding:22px 26px;background:linear-gradient(135deg,#fff9c4,#ffe0b2);border-radius:16px;text-align:center;font-size:1.08rem;line-height:2;box-shadow:0 4px 14px rgba(255,224,130,.3)}
+.key-takeaway b{color:var(--red)}
+
+footer{text-align:center;padding:20px;color:var(--text-light);font-size:.85rem}
+
+/* === Responsive === */
+@media(max-width:640px){
+  header h1{font-size:1.7rem}
+  .mnemonic{font-size:.98rem;padding:12px 16px}
+  .units-section{gap:8px;padding:14px}
+  .unit-card{min-width:0;padding:8px 12px}
+  .module-header{flex-wrap:wrap;gap:8px}
+  .module-subtitle{margin-left:0;width:100%;font-size:.82rem}
+  .stage{height:195px}
+  .person{top:55px;width:58px}
+  .char-body{width:44px;height:44px}
+  .char-icon{font-size:1.4rem}
+  .status-bar{gap:14px;font-size:.88rem}
+  .param-bar{gap:10px}
+  .param label{min-width:44px;font-size:.8rem}
+  .param input[type=range]{width:74px}
+  .summary-table,.formula-master{font-size:.76rem}
+  .summary-table th,.summary-table td{padding:5px 3px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="deco d1"></div><div class="deco d2"></div><div class="deco d3"></div>
+  <h1>🏃 两人行程问题</h1>
+  <p class="subtitle">互动动画教程 · 看懂方向，看懂距离</p>
+  <div class="mnemonic">
+    相向、背向看<b>速度和</b>；同向追及看<b>速度差</b><br>
+    距离缩短用<b>减法</b>，距离扩大用<b>加法</b>
+  </div>
+</header>
+
+<div class="units-section">
+  <div class="unit-card"><div class="unit-sym s-s">S</div><div class="unit-info"><b>距离</b><span>米（m）</span></div></div>
+  <div class="unit-card"><div class="unit-sym s-v">v</div><div class="unit-info"><b>速度</b><span>米/分（m/min）</span></div></div>
+  <div class="unit-card"><div class="unit-sym s-t">t</div><div class="unit-info"><b>时间</b><span>分钟（min）</span></div></div>
+</div>
+
+<nav>
+  <a href="#approaching" class="nav-link">相向而行</a>
+  <a href="#separating" class="nav-link">背向而行</a>
+  <a href="#same-direction" class="nav-link">同向而行</a>
+  <a href="#summary" class="nav-link">总结对比</a>
+</nav>
+
+<main>
+
+<!-- ============ 相向而行 ============ -->
+<section class="module m1" id="approaching">
+  <div class="module-header m1">
+    <span class="module-number">一</span>
+    <h2>相向而行</h2>
+    <span class="module-subtitle">面对面走 · 距离缩短 · 用速度和</span>
+  </div>
+  <p class="module-desc">两人从两地出发，朝对方走。两人之间的距离先<b>缩短</b>，直到相遇。如果继续走，距离又开始<b>扩大</b>。</p>
+
+  <div class="formula-ref">
+    <h3>📐 公式汇总</h3>
+    <table class="formula-table"><tbody>
+      <tr><td class="fname">速度和</td><td class="feq">=</td><td class="fexpr">v甲 + v乙</td></tr>
+      <tr><td class="fname">相遇时间</td><td class="feq">=</td><td class="fexpr">S ÷ (v甲 + v乙)</td></tr>
+      <tr><td class="fname">剩余距离</td><td class="feq">=</td><td class="fexpr">S − (v甲 + v乙) × t</td></tr>
+      <tr><td class="fname">总路程 S</td><td class="feq">=</td><td class="fexpr">(v甲 + v乙) × 相遇时间</td></tr>
+      <tr><td class="fname">相遇后距离</td><td class="feq">=</td><td class="fexpr">(v甲 + v乙) × (t − 相遇时间)</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="preset-bar">
+    <button class="preset-btn active" data-preset="0">未相遇 · 求剩余距离</button>
+    <button class="preset-btn" data-preset="1">刚好相遇 · 求时间</button>
+    <button class="preset-btn" data-preset="2">相遇后继续走</button>
+  </div>
+
+  <div class="stage-wrapper">
+    <div class="stage">
+      <div class="scene-sun"></div>
+      <div class="scene-cloud cloud-1"></div>
+      <div class="scene-cloud cloud-2"></div>
+      <div class="scene-cloud cloud-3"></div>
+      <div class="grass-top"></div>
+      <div class="track"></div>
+      <div class="dist-line"></div>
+      <div class="dist-label"></div>
+      <div class="person person-a"><div class="char-flip flipped"><div class="char-body"><span class="char-icon">🏃</span></div><div class="char-shadow"></div></div><div class="char-info"><span class="char-tag">甲</span><span class="char-speed-wrap"><span class="char-speed">60米/分</span></span></div></div>
+      <div class="person person-b"><div class="char-flip"><div class="char-body"><span class="char-icon">🏃</span></div><div class="char-shadow"></div></div><div class="char-info"><span class="char-tag">乙</span><span class="char-speed-wrap"><span class="char-speed">40米/分</span></span></div></div>
+      <div class="meet-badge">🤝 相遇！</div>
+    </div>
+
+    <div class="status-bar">
+      <span>⏱ 时间: <b class="time-val">0.0</b> 分钟</span>
+      <span>📏 距离: <b class="dist-val">500</b> 米</span>
+    </div>
+    <div class="timeline-wrap"><input type="range" class="timeline" min="0" max="5" step="0.1" value="0"></div>
+  </div>
+
+  <div class="control-bar">
+    <button class="btn btn-play">▶ 播放</button>
+    <button class="btn btn-reset">↻ 重置</button>
+  </div>
+
+  <div class="param-bar">
+    <div class="param vA"><label>甲速</label><input type="range" min="20" max="120" value="60" step="10"><span class="param-val vA">60</span>米/分</div>
+    <div class="param vB"><label>乙速</label><input type="range" min="20" max="120" value="40" step="10"><span class="param-val vB">40</span>米/分</div>
+    <div class="param vS"><label>距离S</label><input type="range" min="100" max="600" value="500" step="50"><span class="param-val vS">500</span>米</div>
+    <div class="param"><label>速度</label><input type="range" class="anim-speed" min="0.3" max="3" value="1" step="0.1"><span class="param-val vSpeed">1.0</span>x</div>
+  </div>
+
+  <div class="formula-box">
+    <h3>🔬 实时计算</h3>
+    <div class="formula-text">剩余距离 = S − (v甲 + v乙) × t</div>
+    <div class="formula-calc">= 500 − (60 + 40) × 0.0 = <span class="result">500 米</span></div>
+  </div>
+
+  <div class="examples-section">
+    <h3>📝 分类例题</h3>
+    <div class="ex-tabs"></div>
+    <div class="ex-panel">
+      <div class="ex-problem"></div>
+      <div class="ex-solution"></div>
+      <div class="ex-formula"></div>
+      <button class="btn-load">▶ 载入参数并播放动画</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 背向而行 ============ -->
+<section class="module m2" id="separating">
+  <div class="module-header m2">
+    <span class="module-number">二</span>
+    <h2>背向而行</h2>
+    <span class="module-subtitle">背对背走 · 距离扩大 · 用速度和</span>
+  </div>
+  <p class="module-desc">两人方向<b>相反</b>，越走越远。距离一直<b>扩大</b>。用<b>速度和</b>。</p>
+
+  <div class="formula-ref">
+    <h3>📐 公式汇总</h3>
+    <table class="formula-table"><tbody>
+      <tr><td class="fname">速度和</td><td class="feq">=</td><td class="fexpr">v甲 + v乙</td></tr>
+      <tr><td class="fname">同点出发相距</td><td class="feq">=</td><td class="fexpr">(v甲 + v乙) × t</td></tr>
+      <tr><td class="fname">已有距离再背向</td><td class="feq">=</td><td class="fexpr">S + (v甲 + v乙) × t</td></tr>
+      <tr><td class="fname">所需时间</td><td class="feq">=</td><td class="fexpr">目标距离 ÷ (v甲 + v乙)</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="preset-bar">
+    <button class="preset-btn active" data-preset="0">同点出发背向</button>
+    <button class="preset-btn" data-preset="1">已有距离再背向</button>
+  </div>
+
+  <div class="stage-wrapper">
+    <div class="stage">
+      <div class="scene-sun"></div>
+      <div class="scene-cloud cloud-1"></div>
+      <div class="scene-cloud cloud-2"></div>
+      <div class="scene-cloud cloud-3"></div>
+      <div class="grass-top"></div>
+      <div class="track"></div>
+      <div class="dist-line"></div>
+      <div class="dist-label"></div>
+      <div class="person person-a"><div class="char-flip"><div class="char-body"><span class="char-icon">🏃</span></div><div class="char-shadow"></div></div><div class="char-info"><span class="char-tag">甲</span><span class="char-speed-wrap"><span class="char-speed">60米/分</span></span></div></div>
+      <div class="person person-b"><div class="char-flip flipped"><div class="char-body"><span class="char-icon">🏃</span></div><div class="char-shadow"></div></div><div class="char-info"><span class="char-tag">乙</span><span class="char-speed-wrap"><span class="char-speed">40米/分</span></span></div></div>
+    </div>
+
+    <div class="status-bar">
+      <span>⏱ 时间: <b class="time-val">0.0</b> 分钟</span>
+      <span>📏 距离: <b class="dist-val">0</b> 米</span>
+    </div>
+    <div class="timeline-wrap"><input type="range" class="timeline" min="0" max="5" step="0.1" value="0"></div>
+  </div>
+
+  <div class="control-bar">
+    <button class="btn btn-play">▶ 播放</button>
+    <button class="btn btn-reset">↻ 重置</button>
+  </div>
+
+  <div class="param-bar">
+    <div class="param vA"><label>甲速</label><input type="range" min="20" max="120" value="60" step="10"><span class="param-val vA">60</span>米/分</div>
+    <div class="param vB"><label>乙速</label><input type="range" min="20" max="120" value="40" step="10"><span class="param-val vB">40</span>米/分</div>
+    <div class="param vS"><label>距离S</label><input type="range" min="0" max="400" value="0" step="50"><span class="param-val vS">0</span>米</div>
+    <div class="param"><label>速度</label><input type="range" class="anim-speed" min="0.3" max="3" value="1" step="0.1"><span class="param-val vSpeed">1.0</span>x</div>
+  </div>
+
+  <div class="formula-box">
+    <h3>🔬 实时计算</h3>
+    <div class="formula-text">相距距离 = S + (v甲 + v乙) × t</div>
+    <div class="formula-calc">= 0 + (60 + 40) × 0.0 = <span class="result">0 米</span></div>
+  </div>
+
+  <div class="examples-section">
+    <h3>📝 分类例题</h3>
+    <div class="ex-tabs"></div>
+    <div class="ex-panel">
+      <div class="ex-problem"></div>
+      <div class="ex-solution"></div>
+      <div class="ex-formula"></div>
+      <button class="btn-load">▶ 载入参数并播放动画</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 同向而行 ============ -->
+<section class="module m3" id="same-direction">
+  <div class="module-header m3">
+    <span class="module-number">三</span>
+    <h2>同向而行</h2>
+    <span class="module-subtitle">追及问题 · 用速度差</span>
+  </div>
+  <p class="module-desc">两人朝<b>同一个方向</b>走。不用速度和，用<b>速度差</b>。后面的人快就追上，慢就追不上。</p>
+
+  <div class="formula-ref">
+    <h3>📐 公式汇总</h3>
+    <table class="formula-table"><tbody>
+      <tr><td class="fname">速度差</td><td class="feq">=</td><td class="fexpr">v快 − v慢（大数减小数）</td></tr>
+      <tr><td class="fname">追及时间</td><td class="feq">=</td><td class="fexpr">S ÷ 速度差</td></tr>
+      <tr><td class="fname">追及距离</td><td class="feq">=</td><td class="fexpr">速度差 × t</td></tr>
+      <tr><td class="fname">现距（后快前慢）</td><td class="feq">=</td><td class="fexpr">S − 速度差 × t</td></tr>
+      <tr><td class="fname">现距（后慢前快）</td><td class="feq">=</td><td class="fexpr">S + 速度差 × t</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="preset-bar">
+    <button class="preset-btn active" data-preset="0">后快前慢 · 追及</button>
+    <button class="preset-btn" data-preset="1">后慢前快 · 距离扩大</button>
+    <button class="preset-btn" data-preset="2">同速 · 距离不变</button>
+  </div>
+
+  <div class="stage-wrapper">
+    <div class="stage">
+      <div class="scene-sun"></div>
+      <div class="scene-cloud cloud-1"></div>
+      <div class="scene-cloud cloud-2"></div>
+      <div class="scene-cloud cloud-3"></div>
+      <div class="grass-top"></div>
+      <div class="track"></div>
+      <div class="dist-line"></div>
+      <div class="dist-label"></div>
+      <div class="person person-a"><div class="char-flip flipped"><div class="char-body"><span class="char-icon">🏃</span></div><div class="char-shadow"></div></div><div class="char-info"><span class="char-tag">甲</span><span class="char-speed-wrap"><span class="char-speed">80米/分</span></span></div></div>
+      <div class="person person-b"><div class="char-flip flipped"><div class="char-body"><span class="char-icon">🏃</span></div><div class="char-shadow"></div></div><div class="char-info"><span class="char-tag">乙</span><span class="char-speed-wrap"><span class="char-speed">50米/分</span></span></div></div>
+      <div class="meet-badge">🎯 追上！</div>
+    </div>
+
+    <div class="status-bar">
+      <span>⏱ 时间: <b class="time-val">0.0</b> 分钟</span>
+      <span>📏 距离: <b class="dist-val">300</b> 米</span>
+    </div>
+    <div class="timeline-wrap"><input type="range" class="timeline" min="0" max="10" step="0.1" value="0"></div>
+  </div>
+
+  <div class="control-bar">
+    <button class="btn btn-play">▶ 播放</button>
+    <button class="btn btn-reset">↻ 重置</button>
+  </div>
+
+  <div class="param-bar">
+    <div class="param vA"><label>甲速</label><input type="range" min="20" max="120" value="80" step="10"><span class="param-val vA">80</span>米/分</div>
+    <div class="param vB"><label>乙速</label><input type="range" min="20" max="120" value="50" step="10"><span class="param-val vB">50</span>米/分</div>
+    <div class="param vS"><label>距离S</label><input type="range" min="100" max="500" value="300" step="50"><span class="param-val vS">300</span>米</div>
+    <div class="param"><label>速度</label><input type="range" class="anim-speed" min="0.3" max="3" value="1" step="0.1"><span class="param-val vSpeed">1.0</span>x</div>
+  </div>
+
+  <div class="formula-box">
+    <h3>🔬 实时计算</h3>
+    <div class="formula-text">追及时间 = S ÷ (v甲 − v乙)</div>
+    <div class="formula-calc">= 300 ÷ (80 − 50) = <span class="result">10.0 分钟</span></div>
+  </div>
+
+  <div class="examples-section">
+    <h3>📝 分类例题</h3>
+    <div class="ex-tabs"></div>
+    <div class="ex-panel">
+      <div class="ex-problem"></div>
+      <div class="ex-solution"></div>
+      <div class="ex-formula"></div>
+      <button class="btn-load">▶ 载入参数并播放动画</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Summary ============ -->
+<section class="module ms" id="summary">
+  <div class="module-header m1">
+    <span class="module-number">★</span>
+    <h2>总结对比</h2>
+    <span class="module-subtitle">公式速查 + 对比表</span>
+  </div>
+  <div class="summary-module">
+    <h2 style="color:var(--purple)">📚 全场景公式速查表</h2>
+    <table class="formula-master">
+      <thead><tr><th>场景</th><th>求什么</th><th>公式</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3">相向而行<br><small>（速度和）</small></td><td>相遇时间</td><td class="fexpr">t = S ÷ (v甲 + v乙)</td></tr>
+        <tr><td>剩余距离</td><td class="fexpr">S − (v甲 + v乙) × t</td></tr>
+        <tr><td>相遇后距离</td><td class="fexpr">(v甲 + v乙) × (t − t相遇)</td></tr>
+        <tr><td rowspan="2">背向而行<br><small>（速度和）</small></td><td>同点相距</td><td class="fexpr">(v甲 + v乙) × t</td></tr>
+        <tr><td>已有距离再背向</td><td class="fexpr">S + (v甲 + v乙) × t</td></tr>
+        <tr><td rowspan="3">同向而行<br><small>（速度差）</small></td><td>追及时间</td><td class="fexpr">t = S ÷ (v快 − v慢)</td></tr>
+        <tr><td>追及距离</td><td class="fexpr">(v快 − v慢) × t</td></tr>
+        <tr><td>现在距离</td><td class="fexpr">S ± (v快 − v慢) × t</td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="color:var(--primary);margin-top:20px">📊 场景对比表</h2>
+    <table class="summary-table">
+      <thead><tr><th>类型</th><th>方向</th><th>距离变化</th><th>用什么</th></tr></thead>
+      <tbody>
+        <tr><td>相向 · 未相遇</td><td>面对面</td><td style="color:var(--green)">缩短 ↘</td><td><span class="tag tag-sum">速度和</span></td></tr>
+        <tr><td>相向 · 刚相遇</td><td>面对面</td><td>变成 0</td><td><span class="tag tag-sum">速度和</span></td></tr>
+        <tr><td>相向 · 相遇后</td><td>分开</td><td style="color:var(--red)">扩大 ↗</td><td><span class="tag tag-sum">速度和</span></td></tr>
+        <tr><td>背向而行</td><td>背对背</td><td style="color:var(--red)">扩大 ↗</td><td><span class="tag tag-sum">速度和</span></td></tr>
+        <tr><td>同向 · 后快前慢</td><td>同方向</td><td style="color:var(--green)">缩短 ↘</td><td><span class="tag tag-diff">速度差</span></td></tr>
+        <tr><td>同向 · 后慢前快</td><td>同方向</td><td style="color:var(--red)">扩大 ↗</td><td><span class="tag tag-diff">速度差</span></td></tr>
+        <tr><td>同向 · 同速</td><td>同方向</td><td style="color:var(--text-light)">不变 →</td><td><span class="tag tag-same">不用算</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="key-takeaway">
+      判断行程题，先看<b>方向</b>；再看距离<b>变大还是变小</b><br>
+      相反方向用<b>速度和</b>，同一方向用<b>速度差</b>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>两人行程问题互动教程 · 拖动滑块改变参数 · 点击播放看动画</footer>
+
+<script>
+// ============ 模块配置 ============
+const MODULES = {
+  approaching: {
+    type:'approaching',
+    presets:[
+      {name:'未相遇',vA:60,vB:40,vS:500,maxTimeMul:0.8},
+      {name:'刚好相遇',vA:60,vB:40,vS:500,maxTimeMul:1.0},
+      {name:'相遇后继续',vA:60,vB:40,vS:500,maxTimeMul:1.6},
+    ],
+    examples:[
+      {
+        tab:'求剩余距离',
+        problem:'甲乙两人从相距500米的两地同时出发，相向而行。甲每分钟走60米，乙每分钟走40米。出发3分钟后，两人还相距多少米？',
+        solution:['① 求速度和：60 + 40 = 100（米/分）','② 3分钟共走：100 × 3 = 300（米）','③ 剩余距离：500 − 300 = <span class="ans">200米</span>'],
+        formula:'剩余距离 = S − (v甲 + v乙) × t',
+        params:{vA:60,vB:40,vS:500},preset:0,animTime:3,
+      },
+      {
+        tab:'求相遇时间',
+        problem:'甲乙两人从相距500米的两地同时出发，相向而行。甲每分钟走60米，乙每分钟走40米。两人几分钟后相遇？',
+        solution:['① 求速度和：60 + 40 = 100（米/分）','② 相遇时间：500 ÷ 100 = <span class="ans">5分钟</span>'],
+        formula:'相遇时间 = S ÷ (v甲 + v乙)',
+        params:{vA:60,vB:40,vS:500},preset:1,animTime:5,
+      },
+      {
+        tab:'求总距离',
+        problem:'甲乙两人从两地同时出发，相向而行，5分钟后相遇。甲每分钟走60米，乙每分钟走40米。两地相距多少米？',
+        solution:['① 求速度和：60 + 40 = 100（米/分）','② 两地距离：100 × 5 = <span class="ans">500米</span>'],
+        formula:'S = (v甲 + v乙) × 相遇时间',
+        params:{vA:60,vB:40,vS:500},preset:1,animTime:5,
+      },
+      {
+        tab:'求速度',
+        problem:'甲乙两人从相距500米的两地同时出发，相向而行，5分钟后相遇。已知乙每分钟走40米，甲每分钟走多少米？',
+        solution:['① 求速度和：500 ÷ 5 = 100（米/分）','② 甲的速度：100 − 40 = <span class="ans">60米/分</span>'],
+        formula:'v甲 = S ÷ t − v乙',
+        params:{vA:60,vB:40,vS:500},preset:1,animTime:5,
+      },
+      {
+        tab:'相遇后求距离',
+        problem:'甲乙两人从相距500米的两地同时出发，相向而行。甲每分钟走60米，乙每分钟走40米。出发8分钟后，两人相距多少米？',
+        solution:['① 求速度和：60 + 40 = 100（米/分）','② 相遇时间：500 ÷ 100 = 5（分钟）','③ 相遇后又走：8 − 5 = 3（分钟）','④ 相距距离：100 × 3 = <span class="ans">300米</span>'],
+        formula:'相遇后距离 = (v甲 + v乙) × (t − 相遇时间)',
+        params:{vA:60,vB:40,vS:500},preset:2,animTime:8,
+      },
+    ],
+  },
+  separating:{
+    type:'separating',
+    presets:[
+      {name:'同点出发',vA:60,vB:40,vS:0,maxTimeMul:1.0},
+      {name:'已有距离再背向',vA:60,vB:40,vS:200,maxTimeMul:1.0},
+    ],
+    examples:[
+      {
+        tab:'求相距(同点)',
+        problem:'甲乙两人从同一地点背向而行。甲每分钟走60米，乙每分钟走40米。5分钟后两人相距多少米？',
+        solution:['① 求速度和：60 + 40 = 100（米/分）','② 相距距离：100 × 5 = <span class="ans">500米</span>'],
+        formula:'相距距离 = (v甲 + v乙) × t',
+        params:{vA:60,vB:40,vS:0},preset:0,animTime:5,
+      },
+      {
+        tab:'求相距(已有距离)',
+        problem:'甲乙两人原来相距200米，现在同时背向而行。甲每分钟走60米，乙每分钟走40米。4分钟后两人相距多少米？',
+        solution:['① 求速度和：60 + 40 = 100（米/分）','② 现在距离：200 + 100 × 4 = <span class="ans">600米</span>'],
+        formula:'现在距离 = S + (v甲 + v乙) × t',
+        params:{vA:60,vB:40,vS:200},preset:1,animTime:4,
+      },
+      {
+        tab:'求时间',
+        problem:'甲乙两人从同一地点背向而行。甲每分钟走60米，乙每分钟走40米。两人相距400米时，经过了几分钟？',
+        solution:['① 求速度和：60 + 40 = 100（米/分）','② 所需时间：400 ÷ 100 = <span class="ans">4分钟</span>'],
+        formula:'t = 目标距离 ÷ (v甲 + v乙)',
+        params:{vA:60,vB:40,vS:0},preset:0,animTime:4,
+      },
+      {
+        tab:'求速度',
+        problem:'甲乙两人从同一地点背向而行，5分钟后相距500米。已知甲每分钟走60米，乙每分钟走多少米？',
+        solution:['① 求速度和：500 ÷ 5 = 100（米/分）','② 乙的速度：100 − 60 = <span class="ans">40米/分</span>'],
+        formula:'v乙 = 目标距离 ÷ t − v甲',
+        params:{vA:60,vB:40,vS:0},preset:0,animTime:5,
+      },
+    ],
+  },
+  'same-direction':{
+    type:'same-direction',
+    presets:[
+      {name:'追及',vA:80,vB:50,vS:300,maxTimeMul:1.2},
+      {name:'距离扩大',vA:50,vB:80,vS:300,maxTimeMul:1.0},
+      {name:'同速',vA:60,vB:60,vS:300,maxTimeMul:1.0},
+    ],
+    examples:[
+      {
+        tab:'求追及时间',
+        problem:'甲在乙后面300米，两人同向而行。甲每分钟走80米，乙每分钟走50米。甲经过几分钟追上乙？',
+        solution:['① 求速度差：80 − 50 = 30（米/分）','② 追及时间：300 ÷ 30 = <span class="ans">10分钟</span>'],
+        formula:'追及时间 = S ÷ (v甲 − v乙)',
+        params:{vA:80,vB:50,vS:300},preset:0,animTime:10,
+      },
+      {
+        tab:'求追了多少',
+        problem:'甲在乙后面300米，两人同向而行。甲每分钟走80米，乙每分钟走50米。5分钟后两人还相距多少米？',
+        solution:['① 求速度差：80 − 50 = 30（米/分）','② 5分钟追了：30 × 5 = 150（米）','③ 还相距：300 − 150 = <span class="ans">150米</span>'],
+        formula:'现在距离 = S − (v甲 − v乙) × t',
+        params:{vA:80,vB:50,vS:300},preset:0,animTime:5,
+      },
+      {
+        tab:'求现在距离(扩大)',
+        problem:'甲在乙后面300米，两人同向而行。甲每分钟走50米，乙每分钟走80米。5分钟后两人相距多少米？',
+        solution:['① 求速度差：80 − 50 = 30（米/分）','② 现在距离：300 + 30 × 5 = <span class="ans">450米</span>'],
+        formula:'现在距离 = S + (v快 − v慢) × t',
+        params:{vA:50,vB:80,vS:300},preset:1,animTime:5,
+      },
+      {
+        tab:'求速度',
+        problem:'甲在乙后面300米，两人同向而行。乙每分钟走50米，甲经过10分钟追上乙。甲每分钟走多少米？',
+        solution:['① 求速度差：300 ÷ 10 = 30（米/分）','② 甲的速度：50 + 30 = <span class="ans">80米/分</span>'],
+        formula:'v甲 = v乙 + S ÷ t',
+        params:{vA:80,vB:50,vS:300},preset:0,animTime:10,
+      },
+      {
+        tab:'求原来距离',
+        problem:'甲乙两人同向而行。甲每分钟走80米，乙每分钟走50米，10分钟后甲追上乙。原来两人相距多少米？',
+        solution:['① 求速度差：80 − 50 = 30（米/分）','② 原来距离：30 × 10 = <span class="ans">300米</span>'],
+        formula:'S = (v甲 − v乙) × 追及时间',
+        params:{vA:80,vB:50,vS:300},preset:0,animTime:10,
+      },
+    ],
+  },
+};
+
+// ============ 位置计算 ============
+function calcPositions(type,p,t){
+  const {vA,vB,vS:S}=p;
+  let posA,posB;
+  switch(type){
+    case'approaching':posA=vA*t;posB=S-vB*t;break;
+    case'separating':
+      if(S===0){posA=-(vA*t);posB=vB*t;}
+      else{posA=-(vA*t);posB=S+vB*t;}
+      break;
+    case'same-direction':posA=vA*t;posB=S+vB*t;break;
+  }
+  return{posA,posB,distance:Math.abs(posB-posA)};
+}
+
+function calcMaxTime(type,p,preset){
+  const {vA,vB,vS:S}=p;
+  switch(type){
+    case'approaching':{const m=S/(vA+vB);return Math.max(m*preset.maxTimeMul,1);}
+    case'separating':return 5*preset.maxTimeMul;
+    case'same-direction':{
+      if(vA===vB)return 6;
+      if(vA>vB){const c=S/(vA-vB);return Math.max(c*preset.maxTimeMul,2);}
+      return 5*preset.maxTimeMul;
+    }
+  }
+}
+
+function calcWorldBounds(type,p,maxTime){
+  const samples=[0,maxTime/3,maxTime/2,maxTime*2/3,maxTime];
+  const allPos=[];
+  samples.forEach(t=>{const r=calcPositions(type,p,t);allPos.push(r.posA,r.posB);});
+  const min=Math.min(...allPos),max=Math.max(...allPos);
+  const margin=Math.max((max-min)*0.15,60);
+  return{min:min-margin,max:max+margin};
+}
+
+// ============ 实时公式更新 ============
+function updateFormula(scene){
+  const {type,presetIndex:pI,params:p,state,els}=scene;
+  const preset=MODULES[type].presets[pI];
+  const t=state.time;
+  const dist=calcPositions(type,p,t).distance;
+  const ss=p.vA+p.vB;
+  let fText,fCalc;
+  if(type==='approaching'){
+    const mT=p.vS/ss;
+    if(pI===0){fText='剩余距离 = S − (v甲 + v乙) × t';fCalc=`= ${p.vS} − (${p.vA} + ${p.vB}) × ${t.toFixed(1)} = <span class="result">${Math.round(dist)} 米</span>`;}
+    else if(pI===1){fText='相遇时间 = S ÷ (v甲 + v乙)';fCalc=`= ${p.vS} ÷ (${p.vA} + ${p.vB}) = <span class="result">${mT.toFixed(1)} 分钟</span>`;}
+    else{if(t<=mT){fText='剩余距离 = S − (v甲 + v乙) × t  （还未相遇）';fCalc=`= ${p.vS} − ${ss} × ${t.toFixed(1)} = <span class="result">${Math.round(dist)} 米</span>`;}else{fText='相遇后距离 = (v甲 + v乙) × (t − 相遇时间)';fCalc=`= ${ss} × (${t.toFixed(1)} − ${mT.toFixed(1)}) = <span class="result">${Math.round(dist)} 米</span>`;}}
+  }else if(type==='separating'){
+    if(pI===0){fText='相距距离 = (v甲 + v乙) × t';fCalc=`= (${p.vA} + ${p.vB}) × ${t.toFixed(1)} = <span class="result">${Math.round(dist)} 米</span>`;}
+    else{fText='现在距离 = S + (v甲 + v乙) × t';fCalc=`= ${p.vS} + ${ss} × ${t.toFixed(1)} = <span class="result">${Math.round(dist)} 米</span>`;}
+  }else{
+    const sd=Math.abs(p.vA-p.vB);
+    if(pI===0){fText='追及时间 = S ÷ (v甲 − v乙)';fCalc=p.vA>p.vB?`= ${p.vS} ÷ (${p.vA} − ${p.vB}) = <span class="result">${(p.vS/(p.vA-p.vB)).toFixed(1)} 分钟</span>`:`甲速必须大于乙速才能追上`;}
+    else if(pI===1){fText='现在距离 = S + (v快 − v慢) × t';fCalc=`= ${p.vS} + ${sd} × ${t.toFixed(1)} = <span class="result">${Math.round(dist)} 米</span>`;}
+    else{fText='速度相同 → 速度差 = 0 → 距离不变';fCalc=`距离始终为 <span class="result">${p.vS} 米</span>`;}
+  }
+  els.formulaText.innerHTML=fText;
+  els.formulaCalc.innerHTML=fCalc;
+}
+
+// ============ 渲染 ============
+function render(scene){
+  const {type,params:p,state,els,worldBounds}=scene;
+  const {posA,posB,distance}=calcPositions(type,p,state.time);
+  const stageW=els.stage.clientWidth;
+  const padL=38,padR=38;
+  const usable=stageW-padL-padR;
+  const range=Math.max(worldBounds.max-worldBounds.min,1);
+  const pxA=padL+((posA-worldBounds.min)/range)*usable;
+  const pxB=padL+((posB-worldBounds.min)/range)*usable;
+  els.personA.style.left=(pxA-33)+'px';
+  els.personB.style.left=(pxB-33)+'px';
+  const leftPx=Math.min(pxA,pxB),distPx=Math.abs(pxB-pxA);
+  els.distLine.style.left=leftPx+'px';
+  els.distLine.style.width=distPx+'px';
+  els.distLabel.style.left=(leftPx+distPx/2)+'px';
+  els.distLabel.textContent=Math.round(distance)+'米';
+  els.timeVal.textContent=state.time.toFixed(1);
+  els.distVal.textContent=Math.round(distance);
+  els.timeline.value=state.time;
+  if(els.meetBadge){if(distance<5&&state.time>0.1){els.meetBadge.classList.add('show');els.meetBadge.style.left=(leftPx+distPx/2)+'px';}else{els.meetBadge.classList.remove('show');}}
+  if(state.playing){els.personA.classList.add('moving');els.personB.classList.add('moving');}
+  else{els.personA.classList.remove('moving');els.personB.classList.remove('moving');}
+  updateFormula(scene);
+}
+
+// ============ 动画循环 ============
+function animateFrame(scene,ts){
+  if(!scene.state.playing)return;
+  const dt=(ts-scene.state.lastTs)/1000;
+  scene.state.lastTs=ts;
+  scene.state.time+=dt*scene.state.animSpeed;
+  if(scene.state.time>=scene.state.maxTime){
+    scene.state.time=scene.state.maxTime;
+    scene.state.playing=false;
+    scene.els.playBtn.textContent='▶ 播放';
+  }
+  render(scene);
+  if(scene.state.playing)requestAnimationFrame(t=>animateFrame(scene,t));
+}
+
+// ============ 创建场景 ============
+function createScene(moduleId,type){
+  const mod=document.getElementById(moduleId);
+  const config=MODULES[type];
+  const els={
+    stage:mod.querySelector('.stage'),
+    personA:mod.querySelector('.person-a'),
+    personB:mod.querySelector('.person-b'),
+    distLine:mod.querySelector('.dist-line'),
+    distLabel:mod.querySelector('.dist-label'),
+    meetBadge:mod.querySelector('.meet-badge'),
+    timeline:mod.querySelector('.timeline'),
+    timeVal:mod.querySelector('.time-val'),
+    distVal:mod.querySelector('.dist-val'),
+    playBtn:mod.querySelector('.btn-play'),
+    resetBtn:mod.querySelector('.btn-reset'),
+    formulaText:mod.querySelector('.formula-text'),
+    formulaCalc:mod.querySelector('.formula-calc'),
+    exTabs:mod.querySelector('.ex-tabs'),
+    exProblem:mod.querySelector('.ex-problem'),
+    exSolution:mod.querySelector('.ex-solution'),
+    exFormula:mod.querySelector('.ex-formula'),
+    btnLoad:mod.querySelector('.btn-load'),
+    speedA:mod.querySelectorAll('.param-bar input')[0],
+    speedB:mod.querySelectorAll('.param-bar input')[1],
+    speedS:mod.querySelectorAll('.param-bar input')[2],
+    speedSlider:mod.querySelector('.anim-speed'),
+    vA:mod.querySelector('.vA'),vB:mod.querySelector('.vB'),vS:mod.querySelector('.vS'),vSpeed:mod.querySelector('.vSpeed'),
+    speedASpd:mod.querySelector('.person-a .char-speed'),
+    speedBSpd:mod.querySelector('.person-b .char-speed'),
+  };
+
+  const scene={
+    type,moduleId,els,config,
+    presetIndex:0,
+    params:{vA:config.presets[0].vA,vB:config.presets[0].vB,vS:config.presets[0].vS},
+    state:{time:0,playing:false,maxTime:0,animSpeed:1,lastTs:0},
+    worldBounds:{min:0,max:500},
+    currentExample:0,
+  };
+
+  function recalcBounds(){
+    scene.state.maxTime=calcMaxTime(type,scene.params,config.presets[scene.presetIndex]);
+    scene.worldBounds=calcWorldBounds(type,scene.params,scene.state.maxTime);
+    els.timeline.max=scene.state.maxTime;
+    els.timeline.step=(scene.state.maxTime/100).toFixed(2);
+  }
+
+  function updateParamUI(){
+    els.speedA.value=scene.params.vA;els.speedB.value=scene.params.vB;els.speedS.value=scene.params.vS;
+    els.vA.textContent=scene.params.vA;els.vB.textContent=scene.params.vB;els.vS.textContent=scene.params.vS;
+    els.speedASpd.textContent=scene.params.vA+'米/分';
+    els.speedBSpd.textContent=scene.params.vB+'米/分';
+  }
+
+  function loadPreset(idx){
+    scene.presetIndex=idx;
+    const pr=config.presets[idx];
+    scene.params={vA:pr.vA,vB:pr.vB,vS:pr.vS};
+    updateParamUI();
+    mod.querySelectorAll('.preset-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+    scene.state.time=0;scene.state.playing=false;
+    els.playBtn.textContent='▶ 播放';
+    recalcBounds();render(scene);
+  }
+
+  function play(){
+    if(scene.state.playing){scene.state.playing=false;els.playBtn.textContent='▶ 播放';}
+    else{
+      if(scene.state.time>=scene.state.maxTime)scene.state.time=0;
+      scene.state.playing=true;els.playBtn.textContent='⏸ 暂停';
+      scene.state.lastTs=performance.now();
+      requestAnimationFrame(t=>animateFrame(scene,t));
+    }
+  }
+  function reset(){scene.state.time=0;scene.state.playing=false;els.playBtn.textContent='▶ 播放';render(scene);}
+
+  // Build example tabs
+  function buildExamples(){
+    config.examples.forEach((ex,i)=>{
+      const btn=document.createElement('button');
+      btn.className='ex-tab'+(i===0?' active':'');
+      btn.textContent=ex.tab;
+      btn.addEventListener('click',()=>{scene.currentExample=i;els.exTabs.querySelectorAll('.ex-tab').forEach((t,j)=>t.classList.toggle('active',j===i));showExample(i);});
+      els.exTabs.appendChild(btn);
+    });
+    showExample(0);
+  }
+  function showExample(idx){
+    const ex=config.examples[idx];
+    els.exProblem.textContent=ex.problem;
+    els.exSolution.innerHTML=ex.solution.map(s=>`<span class="step">${s}</span>`).join('');
+    els.exFormula.textContent='📐 '+ex.formula;
+  }
+
+  function loadExample(){
+    const ex=config.examples[scene.currentExample];
+    loadPreset(ex.preset);
+    scene.params={...ex.params};
+    updateParamUI();
+    recalcBounds();
+    scene.state.time=0;
+    render(scene);
+    play();
+  }
+
+  // Events
+  els.playBtn.addEventListener('click',play);
+  els.resetBtn.addEventListener('click',reset);
+  els.timeline.addEventListener('input',e=>{scene.state.time=parseFloat(e.target.value);render(scene);});
+  els.speedA.addEventListener('input',e=>{scene.params.vA=parseInt(e.target.value);els.vA.textContent=scene.params.vA;els.speedASpd.textContent=scene.params.vA+'米/分';recalcBounds();if(scene.state.time>scene.state.maxTime)scene.state.time=scene.state.maxTime;render(scene);});
+  els.speedB.addEventListener('input',e=>{scene.params.vB=parseInt(e.target.value);els.vB.textContent=scene.params.vB;els.speedBSpd.textContent=scene.params.vB+'米/分';recalcBounds();if(scene.state.time>scene.state.maxTime)scene.state.time=scene.state.maxTime;render(scene);});
+  els.speedS.addEventListener('input',e=>{scene.params.vS=parseInt(e.target.value);els.vS.textContent=scene.params.vS;recalcBounds();if(scene.state.time>scene.state.maxTime)scene.state.time=scene.state.maxTime;render(scene);});
+  els.speedSlider.addEventListener('input',e=>{scene.state.animSpeed=parseFloat(e.target.value);els.vSpeed.textContent=scene.state.animSpeed.toFixed(1);});
+  els.btnLoad.addEventListener('click',loadExample);
+  mod.querySelectorAll('.preset-btn').forEach((btn,i)=>btn.addEventListener('click',()=>loadPreset(i)));
+
+  // Init
+  buildExamples();
+  loadPreset(0);
+  return scene;
+}
+
+// ============ 初始化 ============
+const scenes={};
+window.addEventListener('load',()=>{
+  scenes.approaching=createScene('approaching','approaching');
+  scenes.separating=createScene('separating','separating');
+  scenes.sameDirection=createScene('same-direction','same-direction');
+
+  let resizeTimer;
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>Object.values(scenes).forEach(s=>render(s)),100);});
+
+  const sections=['approaching','separating','same-direction','summary'];
+  const navLinks=document.querySelectorAll('.nav-link');
+  window.addEventListener('scroll',()=>{
+    const sy=window.scrollY+100;
+    sections.forEach((id,i)=>{
+      const el=document.getElementById(id);
+      if(el&&sy>=el.offsetTop&&sy<el.offsetTop+el.offsetHeight){navLinks.forEach(l=>l.classList.remove('active'));if(navLinks[i])navLinks[i].classList.add('active');}
+    });
+  });
+});
+</script>
+</body>
+</html>
